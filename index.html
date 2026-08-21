@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d2818">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>Tap-In USA ⛳</title>
+<style>
+  :root {
+    --felt: #0d2818;
+    --felt-light: #14371f;
+    --green: #1e6b3c;
+    --green-bright: #2e9e56;
+    --cream: #f5efdc;
+    --cream-dim: #d9d2ba;
+    --gold: #d4af37;
+    --red-flag: #d64541;
+    --ink: #16281c;
+    --card-shadow: 0 -8px 40px rgba(0,0,0,.55);
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--felt);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--cream);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+
+  /* ── Header ── */
+  header {
+    padding: calc(var(--sat) + 10px) 14px 8px;
+    background: linear-gradient(180deg, #0a2013 0%, var(--felt) 100%);
+    border-bottom: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 10;
+  }
+  .brand { display: flex; flex-direction: column; gap: 1px; }
+  .brand h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 21px; letter-spacing: 1.5px; color: var(--cream);
+    font-weight: 700;
+  }
+  .brand h1 .flag { color: var(--red-flag); }
+  .brand .date { font-size: 11px; color: var(--cream-dim); letter-spacing: .5px; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .score-chip {
+    background: var(--ink); border: 1.5px solid var(--gold); border-radius: 10px;
+    padding: 5px 12px; text-align: center; min-width: 74px;
+  }
+  .score-chip .lbl { font-size: 9px; letter-spacing: 1.5px; color: var(--gold); font-weight: 700; }
+  .score-chip .val { font-size: 20px; font-weight: 800; color: var(--cream); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--felt-light); border: 1.5px solid var(--cream-dim);
+    color: var(--cream); font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── Hole banner ── */
+  #hole-banner {
+    background: var(--cream); color: var(--ink);
+    margin: 10px 12px 0; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0,0,0,.4);
+    z-index: 9; position: relative;
+  }
+  #hole-banner .top {
+    background: var(--green); color: var(--cream);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 12px; font-size: 12px; font-weight: 800; letter-spacing: 1px;
+  }
+  #hole-banner .top .mult { color: var(--gold); }
+  #hole-banner .prompt { padding: 10px 14px 12px; font-size: 15px; line-height: 1.35; }
+  #hole-banner .prompt b { color: var(--green); }
+
+  /* ── Globe ── */
+  #globe-wrap { flex: 1; position: relative; min-height: 0; }
+  #globe-wrap canvas { display: block; touch-action: none; }
+  #crosshair-hint {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(10,25,15,.75); backdrop-filter: blur(6px);
+    padding: 7px 16px; border-radius: 20px; font-size: 12.5px; color: var(--cream-dim);
+    white-space: nowrap; pointer-events: none; transition: opacity .4s;
+  }
+  #tile-attrib {
+    position: absolute; top: 8px; right: 10px;
+    font-size: 8.5px; color: rgba(245,239,220,.55);
+    background: rgba(10,25,15,.45); padding: 2px 7px; border-radius: 8px;
+    pointer-events: none; opacity: 0; transition: opacity .4s;
+  }
+
+  /* ── Confirm bar ── */
+  #confirm-bar {
+    position: absolute; bottom: calc(var(--sab) + 16px); left: 16px; right: 16px;
+    display: none; gap: 10px; z-index: 8;
+  }
+  #confirm-bar.show { display: flex; }
+  .btn {
+    border: none; border-radius: 14px; font-weight: 800; letter-spacing: .5px;
+    font-size: 16px; padding: 15px 18px; font-family: inherit; cursor: pointer;
+  }
+  .btn-primary {
+    flex: 1; background: linear-gradient(180deg, var(--green-bright), var(--green));
+    color: #fff; box-shadow: 0 5px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .btn-primary:active { transform: scale(.97); }
+  .btn-gold {
+    background: linear-gradient(180deg, #e8c452, var(--gold)); color: #3a2c00;
+  }
+  .btn-ghost { background: var(--felt-light); color: var(--cream); border: 1.5px solid var(--cream-dim); }
+
+  /* ── Bottom sheet (round result) ── */
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: var(--cream); color: var(--ink);
+    border-radius: 22px 22px 0 0; box-shadow: var(--card-shadow);
+    padding: 18px 20px calc(var(--sab) + 16px);
+    transform: translateY(110%); z-index: 20;
+    max-height: 72%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+  .grip-zone { padding: 4px 0 10px; margin: -8px -10px 2px; touch-action: none; cursor: grab; }
+  .sheet .grip { width: 42px; height: 4px; border-radius: 2px; background: #c9c2a8; margin: 0 auto; }
+
+  /* minimized "peek" bars — a slice of the sheet left at the bottom edge */
+  .peek {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: var(--cream); color: var(--ink);
+    border-radius: 16px 16px 0 0; box-shadow: var(--card-shadow);
+    padding: 10px 16px calc(var(--sab) + 10px);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transform: translateY(110%); z-index: 19; cursor: pointer;
+  }
+  .peek .peek-info { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .peek .peek-hint { font-size: 11px; color: #8a8265; white-space: nowrap; }
+  .btn-mini { padding: 9px 16px; font-size: 13.5px; border-radius: 10px; flex-shrink: 0; }
+  .result-term {
+    font-family: Georgia, serif; font-size: 32px; font-weight: 800; text-align: center;
+    color: var(--green); line-height: 1.1;
+  }
+  .result-term.bad { color: #a33; }
+  .result-joke {
+    text-align: center; font-size: 14.5px; color: #4a4433; font-style: italic;
+    margin: 8px auto 14px; max-width: 340px; line-height: 1.45;
+  }
+  .result-stats {
+    display: flex; gap: 8px; margin-bottom: 14px;
+  }
+  .stat-box {
+    flex: 1; background: #fff; border: 1.5px solid #ddd5bb; border-radius: 12px;
+    padding: 9px 6px; text-align: center;
+  }
+  .stat-box .k { font-size: 10px; letter-spacing: 1px; color: #8a8265; font-weight: 700; }
+  .stat-box .v { font-size: 19px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stat-box .v small { font-size: 11px; font-weight: 700; color: var(--green); }
+  .story {
+    background: #efe8d2; border-left: 4px solid var(--gold); border-radius: 8px;
+    padding: 11px 13px; font-size: 13.5px; line-height: 1.5; color: #3d3826; margin-bottom: 15px;
+  }
+  .story .story-title { font-weight: 800; color: var(--ink); font-size: 12px; letter-spacing: 1px; margin-bottom: 4px; }
+  .sheet .btn { width: 100%; }
+
+  /* ── Final scorecard (compact: fit share + full-18 buttons without scrolling) ── */
+  #final-sheet { padding-top: 10px; max-height: 80%; }
+  #final-sheet .result-term { font-size: 20px; }
+  #final-sheet .result-joke { font-size: 11.5px; margin: 3px auto 8px; max-width: 320px; }
+  #final-sheet table.scorecard { font-size: 12px; margin: 6px 0 8px; }
+  #final-sheet table.scorecard td { padding: 4px 6px; }
+  #final-sheet table.scorecard th { padding: 5px 6px; }
+  #final-sheet .streak-line { font-size: 11px; margin-bottom: 8px; line-height: 1.4; }
+  #final-sheet .final-actions .btn { padding: 12px 14px; font-size: 15px; }
+  table.scorecard {
+    width: 100%; border-collapse: collapse; margin: 12px 0 14px;
+    background: #fff; border-radius: 12px; overflow: hidden; border: 1.5px solid #ddd5bb;
+    font-size: 13px;
+  }
+  table.scorecard th {
+    background: var(--green); color: var(--cream); padding: 7px 6px;
+    font-size: 10.5px; letter-spacing: 1px; text-align: left;
+  }
+  table.scorecard td { padding: 7px 6px; border-top: 1px solid #eee6cd; font-variant-numeric: tabular-nums; }
+  table.scorecard td.pts { text-align: right; font-weight: 800; }
+  table.scorecard tr.total td { font-weight: 800; background: #f7f2e0; border-top: 2px solid var(--gold); }
+  .final-actions { display: flex; gap: 10px; }
+  .final-actions .btn { flex: 1; }
+  .streak-line { text-align: center; font-size: 12.5px; color: #6b6448; margin-bottom: 12px; }
+
+  /* ── Modals / loading ── */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(5,15,9,.82); z-index: 40;
+    display: none; align-items: center; justify-content: center; padding: 24px;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: var(--cream); color: var(--ink); border-radius: 18px;
+    padding: 22px; max-width: 380px; width: 100%; max-height: 80vh; overflow-y: auto;
+    touch-action: pan-y;
+  }
+  .modal h2 { font-family: Georgia, serif; color: var(--green); margin-bottom: 10px; font-size: 22px; }
+  .modal p, .modal li { font-size: 14px; line-height: 1.55; margin-bottom: 9px; }
+  .modal ul { padding-left: 20px; margin-bottom: 10px; }
+  .modal .btn { width: 100%; margin-top: 6px; }
+  .band-table { width: 100%; font-size: 12.5px; border-collapse: collapse; margin-bottom: 12px; }
+  .band-table td { padding: 4px 6px; border-bottom: 1px solid #e5ddc3; }
+  .band-table td:last-child { text-align: right; color: #6b6448; }
+
+  #loading {
+    position: fixed; inset: 0; background: var(--felt); z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  }
+  #loading .ball {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #fff, #cfcfcf 70%, #9c9c9c);
+    animation: bounce 0.7s ease-in-out infinite alternate;
+    box-shadow: 0 8px 18px rgba(0,0,0,.5);
+  }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-22px); } }
+  #loading .pun { font-size: 14px; color: var(--cream-dim); font-style: italic; }
+  #loading h1 { font-family: Georgia, serif; letter-spacing: 2px; }
+
+  #toast {
+    position: fixed; top: calc(var(--sat) + 70px); left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--cream); border: 1px solid var(--gold);
+    padding: 9px 18px; border-radius: 20px; font-size: 13px; z-index: 60;
+    opacity: 0; pointer-events: none; transition: opacity .3s; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <h1>TAP-IN <span class="flag">⛳</span> USA</h1>
+      <div class="date" id="hdr-date"></div>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
+      <div class="score-chip">
+        <div class="lbl">TO PAR</div>
+        <div class="val" id="total-score">E</div>
+      </div>
+    </div>
+  </header>
+
+  <div id="hole-banner">
+    <div class="top">
+      <span id="hole-label">HOLE 1 OF 5</span>
+      <span class="mult" id="hole-mult">1x STAKES</span>
+    </div>
+    <div class="prompt" id="hole-prompt">Loading the course…</div>
+  </div>
+
+  <div id="globe-wrap">
+    <div id="crosshair-hint">🏌️ Spin the globe, then tap to drop your ball</div>
+    <div id="tile-attrib">Imagery © Esri, Maxar, Earthstar Geographics</div>
+    <div id="confirm-bar">
+      <button class="btn btn-primary" id="btn-confirm">⛳ Sink the Putt</button>
+    </div>
+
+    <!-- Round result sheet -->
+    <div class="sheet" id="result-sheet">
+      <div class="grip-zone"><div class="grip"></div></div>
+      <div class="result-term" id="res-term">BIRDIE!</div>
+      <div class="result-joke" id="res-joke"></div>
+      <div class="result-stats">
+        <div class="stat-box"><div class="k">FROM THE PIN</div><div class="v" id="res-dist">—</div></div>
+        <div class="stat-box"><div class="k">SWING</div><div class="v" id="res-base">—</div></div>
+        <div class="stat-box"><div class="k">ON THE CARD</div><div class="v" id="res-pts">—</div></div>
+      </div>
+      <div class="story">
+        <div class="story-title" id="res-story-title">📖 19TH-HOLE HISTORY</div>
+        <span id="res-story"></span>
+      </div>
+      <button class="btn btn-primary" id="btn-next">Next Hole →</button>
+    </div>
+
+    <!-- Final scorecard sheet -->
+    <div class="sheet" id="final-sheet">
+      <div class="grip-zone"><div class="grip"></div></div>
+      <div class="result-term" id="final-title">ROUND COMPLETE</div>
+      <div class="result-joke" id="final-quip"></div>
+      <table class="scorecard" id="final-table"></table>
+      <div class="streak-line" id="streak-line"></div>
+      <div class="final-actions">
+        <button class="btn btn-gold" id="btn-share">📋 Share Card</button>
+        <button class="btn btn-ghost" id="btn-practice">Practice Round</button>
+      </div>
+    </div>
+
+    <!-- minimized peeks (shown when a sheet is pulled down) -->
+    <div class="peek" id="result-peek">
+      <span class="peek-info" id="result-peek-info">✅ PAR · E</span>
+      <span class="peek-hint">▲ details</span>
+      <button class="btn btn-primary btn-mini" id="btn-next-mini">Next Hole →</button>
+    </div>
+    <div class="peek" id="final-peek">
+      <span class="peek-info" id="final-peek-info">⛳ E</span>
+      <span class="peek-hint">▲ tap for scorecard</span>
+    </div>
+  </div>
+</div>
+
+<!-- How to play -->
+<div class="overlay" id="help-overlay">
+  <div class="modal">
+    <h2>⛳ Welcome to the Course</h2>
+    <p><b>Tap-In USA</b> is a daily round of 5 holes. Each hole names an American place — spin and zoom the globe, then <b>tap where you think it is</b> and sink the putt.</p>
+    <ul>
+      <li>🏌️ Real golf rules: closer to the pin = <b>fewer strokes</b>. Lowest card wins.</li>
+      <li>🔥 Holes 3, 4 &amp; 5 get harder and play <b>1.5x, 2.5x and 4x stakes</b> — great shots and disasters both count extra.</li>
+      <li>🏆 Card a <b>−29</b> and you've tied the course record.</li>
+      <li>🏌️ After the daily 5, take your card around a <b>Full 18</b>. Post 10 rounds-worth (a full 18 counts double) and you earn a <b>handicap</b> — from then on, your net score does the talking.</li>
+      <li>📖 Every hole ends with a bit of American history at the 19th hole.</li>
+    </ul>
+    <table class="band-table">
+      <tr><td>🎯 Hole-in-One <b>−3</b></td><td>within 10 mi</td></tr>
+      <tr><td>🦅 Eagle <b>−2</b></td><td>within 35 mi</td></tr>
+      <tr><td>🐦 Birdie <b>−1</b></td><td>within 80 mi</td></tr>
+      <tr><td>✅ Par <b>E</b></td><td>within 200 mi</td></tr>
+      <tr><td>😅 Bogey <b>+1</b></td><td>within 400 mi</td></tr>
+      <tr><td>😬 Double Bogey <b>+2</b></td><td>within 700 mi</td></tr>
+      <tr><td>🫠 Triple Bogey <b>+3</b></td><td>within 1,200 mi</td></tr>
+      <tr><td>🌊 Lost Ball (OB) <b>+4</b></td><td>…did you tap Canada?</td></tr>
+    </table>
+    <button class="btn btn-primary" id="btn-help-close">Tee Off</button>
+  </div>
+</div>
+
+<div id="loading">
+  <h1>TAP-IN ⛳ USA</h1>
+  <div class="ball"></div>
+  <div class="pun" id="loading-pun">Mowing the fairways…</div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="locations.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
