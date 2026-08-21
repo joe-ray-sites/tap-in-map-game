@@ -35,12 +35,12 @@
   // Bands tuned for US-only play (players know their states — no gimme pars).
   const BANDS = [
     { maxMi: 10,       tp: -3, term: 'HOLE-IN-ONE!', emoji: '🎯', bad: false },
-    { maxMi: 35,       tp: -2, term: 'EAGLE!',        emoji: '🦅', bad: false },
-    { maxMi: 80,       tp: -1, term: 'BIRDIE!',       emoji: '🐦', bad: false },
-    { maxMi: 200,      tp:  0, term: 'PAR',           emoji: '✅', bad: false },
-    { maxMi: 400,      tp:  1, term: 'BOGEY',         emoji: '😅', bad: true  },
-    { maxMi: 700,      tp:  2, term: 'DOUBLE BOGEY',  emoji: '😬', bad: true  },
-    { maxMi: 1200,     tp:  3, term: 'TRIPLE BOGEY',  emoji: '🫠', bad: true  },
+    { maxMi: 30,       tp: -2, term: 'EAGLE!',        emoji: '🦅', bad: false },
+    { maxMi: 65,       tp: -1, term: 'BIRDIE!',       emoji: '🐦', bad: false },
+    { maxMi: 150,      tp:  0, term: 'PAR',           emoji: '✅', bad: false },
+    { maxMi: 300,      tp:  1, term: 'BOGEY',         emoji: '😅', bad: true  },
+    { maxMi: 550,      tp:  2, term: 'DOUBLE BOGEY',  emoji: '😬', bad: true  },
+    { maxMi: 1000,     tp:  3, term: 'TRIPLE BOGEY',  emoji: '🫠', bad: true  },
     { maxMi: Infinity, tp:  4, term: 'LOST BALL — OB', emoji: '🌊', bad: true }
   ];
 
@@ -170,9 +170,12 @@
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
+  // Pure function of the local calendar date (no DST/timezone-offset drift), so
+  // every player sees the identical course on a given date.
   function puzzleNumber() {
-    const now = new Date(); now.setHours(0, 0, 0, 0);
-    return Math.max(1, Math.round((now - EPOCH) / 86400000) + 1);
+    const d = new Date();
+    const days = (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 1)) / 86400000;
+    return Math.max(1, days + 1);
   }
   function toast(msg) {
     const t = $('toast');

@@ -174,6 +174,8 @@
 
   /* ── Final scorecard (compact: fit share + full-18 buttons without scrolling) ── */
   #final-sheet { padding-top: 10px; max-height: 80%; }
+  #final-sheet .grip { display: none; }          /* straight from header to score — drag zone still works */
+  #final-sheet .grip-zone { padding: 2px 0 4px; }
   #final-sheet .result-term { font-size: 20px; }
   #final-sheet .result-joke { font-size: 11.5px; margin: 3px auto 8px; max-width: 320px; }
   #final-sheet table.scorecard { font-size: 12px; margin: 6px 0 8px; }
@@ -327,12 +329,12 @@
     </ul>
     <table class="band-table">
       <tr><td>🎯 Hole-in-One <b>−3</b></td><td>within 10 mi</td></tr>
-      <tr><td>🦅 Eagle <b>−2</b></td><td>within 35 mi</td></tr>
-      <tr><td>🐦 Birdie <b>−1</b></td><td>within 80 mi</td></tr>
-      <tr><td>✅ Par <b>E</b></td><td>within 200 mi</td></tr>
-      <tr><td>😅 Bogey <b>+1</b></td><td>within 400 mi</td></tr>
-      <tr><td>😬 Double Bogey <b>+2</b></td><td>within 700 mi</td></tr>
-      <tr><td>🫠 Triple Bogey <b>+3</b></td><td>within 1,200 mi</td></tr>
+      <tr><td>🦅 Eagle <b>−2</b></td><td>within 30 mi</td></tr>
+      <tr><td>🐦 Birdie <b>−1</b></td><td>within 65 mi</td></tr>
+      <tr><td>✅ Par <b>E</b></td><td>within 150 mi</td></tr>
+      <tr><td>😅 Bogey <b>+1</b></td><td>within 300 mi</td></tr>
+      <tr><td>😬 Double Bogey <b>+2</b></td><td>within 550 mi</td></tr>
+      <tr><td>🫠 Triple Bogey <b>+3</b></td><td>within 1,000 mi</td></tr>
       <tr><td>🌊 Lost Ball (OB) <b>+4</b></td><td>…did you tap Canada?</td></tr>
     </table>
     <button class="btn btn-primary" id="btn-help-close">Tee Off</button>
