@@ -622,8 +622,8 @@
       const [p1, p2] = [...pointers.values()];
       const d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
       if (pinchDist > 0) {
-        // soften pinch: apply only ~60% of the finger-spread ratio per move
-        camTarget = THREE.MathUtils.clamp(camTarget * Math.pow(pinchDist / d, 0.6), CAM_MIN, CAM_MAX);
+        // soften pinch: apply only ~45% of the finger-spread ratio per move
+        camTarget = THREE.MathUtils.clamp(camTarget * Math.pow(pinchDist / d, 0.45), CAM_MIN, CAM_MAX);
       }
       pinchDist = d;
     }
