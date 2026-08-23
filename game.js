@@ -613,7 +613,7 @@
 
     if (pointers.size === 1) {
       if (tapStart && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 9) tapStart = null;
-      const k = 0.0028 * (camera.position.z - 0.95);
+      const k = 0.0021 * (camera.position.z - 0.95);   // drag sensitivity (was 0.0028 — felt twitchy)
       globeGroup.rotation.y += dx * k;
       globeGroup.rotation.x += dy * k;
       globeGroup.rotation.x = THREE.MathUtils.clamp(globeGroup.rotation.x, -1.45, 1.45);
