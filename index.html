@@ -232,6 +232,47 @@
   #loading .pun { font-size: 14px; color: var(--cream-dim); font-style: italic; }
   #loading h1 { font-family: Georgia, serif; letter-spacing: 2px; }
 
+  /* ── Menu & League ── */
+  .menu-list { display: flex; flex-direction: column; gap: 8px; }
+  .menu-item {
+    display: block; width: 100%; text-align: left; font-family: inherit; cursor: pointer;
+    background: #fff; border: 1.5px solid #ddd5bb; border-radius: 12px;
+    padding: 13px 14px; font-size: 15px; font-weight: 700; color: var(--ink);
+  }
+  .menu-item .sub { display: block; font-weight: 400; font-size: 11.5px; color: #8a8265; margin-top: 2px; }
+  .field {
+    width: 100%; background: #fff; border: 1.5px solid #ddd5bb; border-radius: 10px;
+    padding: 12px; font-size: 16px; font-family: inherit; color: var(--ink); margin-bottom: 12px;
+  }
+  .field-label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #8a8265; margin: 2px 0 5px; }
+  #pin-display {
+    font-size: 36px; font-weight: 800; letter-spacing: 10px; text-align: center;
+    color: var(--green); margin: 8px 0 4px; font-variant-numeric: tabular-nums;
+  }
+  .league-head { text-align: center; margin-bottom: 10px; }
+  .pin-chip {
+    display: inline-block; background: var(--ink); color: var(--gold); border-radius: 8px;
+    padding: 3px 10px; font-weight: 800; letter-spacing: 3px; font-size: 13px;
+  }
+  .lb-row { display: flex; align-items: center; gap: 7px; padding: 8px 2px; border-top: 1px solid #eee6cd; font-size: 13px; }
+  .lb-row.me { background: #f7f2e0; border-radius: 8px; }
+  .lb-rank { width: 18px; font-weight: 800; color: #8a8265; text-align: center; }
+  .lb-name { flex: 1; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb-week { display: flex; gap: 2px; }
+  .lb-day {
+    width: 19px; height: 21px; border-radius: 4px; background: #efe8d2;
+    font-size: 8.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    color: #6b6448; font-variant-numeric: tabular-nums;
+  }
+  .lb-day.played { background: var(--green); color: #fff; }
+  .lb-total { width: 42px; text-align: right; font-weight: 800; font-size: 15px; }
+  .link-btn {
+    display: block; margin: 12px auto 0; background: none; border: none;
+    color: #8a8265; font-size: 11.5px; text-decoration: underline; font-family: inherit; cursor: pointer;
+  }
+  #lg-flavor { font-size: 11.5px; color: #6b6448; text-align: center; margin: 10px 0; line-height: 1.5; }
+  #lg-join-note { font-size: 12px; color: var(--green); font-weight: 700; text-align: center; margin-bottom: 8px; }
+
   #toast {
     position: fixed; top: calc(var(--sat) + 70px); left: 50%; transform: translateX(-50%);
     background: var(--ink); color: var(--cream); border: 1px solid var(--gold);
@@ -249,6 +290,7 @@
       <div class="date" id="hdr-date"></div>
     </div>
     <div class="header-right">
+      <button class="icon-btn" id="btn-menu" aria-label="Menu">☰</button>
       <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
       <div class="score-chip">
         <div class="lbl">TO PAR</div>
@@ -338,6 +380,70 @@
       <tr><td>🌊 Lost Ball (OB) <b>+4</b></td><td>…did you tap Canada?</td></tr>
     </table>
     <button class="btn btn-primary" id="btn-help-close">Tee Off</button>
+  </div>
+</div>
+
+<!-- Clubhouse menu -->
+<div class="overlay" id="menu-overlay">
+  <div class="modal">
+    <h2>⛳ Clubhouse</h2>
+    <div class="menu-list">
+      <button class="menu-item" id="mi-full18">🏌️ Play a Full 18<span class="sub">Keep today's card going for 13 more holes</span></button>
+      <button class="menu-item" id="mi-league">🏆 League<span class="sub" id="mi-league-sub">Weekly standings with your crew</span></button>
+      <button class="menu-item" id="mi-practice">🎯 Practice Round<span class="sub">Random course — doesn't count</span></button>
+      <button class="menu-item" id="mi-help">❓ How to Play</button>
+    </div>
+    <button class="btn btn-ghost" id="btn-menu-close" style="width:100%;margin-top:12px">Close</button>
+  </div>
+</div>
+
+<!-- League -->
+<div class="overlay" id="league-overlay">
+  <div class="modal">
+    <div id="lg-home">
+      <h2>🏆 League Play</h2>
+      <p>Round up your foursome. Everyone plays the same daily 5 — lowest <b>weekly total</b> wears the crown. Miss a day and the scorecard shows no mercy (+6).</p>
+      <button class="btn btn-primary" id="lg-btn-create" style="width:100%;margin-bottom:10px">Create a New League</button>
+      <button class="btn btn-gold" id="lg-btn-join" style="width:100%">Join with a Code</button>
+    </div>
+    <div id="lg-create" style="display:none">
+      <h2>⛳ New League</h2>
+      <div class="field-label">LEAGUE NAME</div>
+      <input class="field" id="lg-name" maxlength="24" placeholder="The Sunday Regulars">
+      <div class="field-label">YOUR NAME ON THE CARD</div>
+      <input class="field" id="lg-me-create" maxlength="18" placeholder="Joe">
+      <button class="btn btn-primary" id="lg-create-go" style="width:100%">Create League</button>
+    </div>
+    <div id="lg-created" style="display:none">
+      <h2>🎉 League Ready</h2>
+      <p style="text-align:center">Your clubhouse code — share it with the crew:</p>
+      <div id="pin-display">00000</div>
+      <p id="lg-created-name" style="text-align:center;font-weight:700;margin-bottom:12px"></p>
+      <button class="btn btn-gold" id="lg-invite" style="width:100%;margin-bottom:10px">📨 Share Invite</button>
+      <button class="btn btn-primary" id="lg-to-board" style="width:100%">To the Leaderboard →</button>
+    </div>
+    <div id="lg-join" style="display:none">
+      <h2>🔑 Join a League</h2>
+      <div id="lg-join-note" style="display:none"></div>
+      <div class="field-label">5-DIGIT CODE</div>
+      <input class="field" id="lg-pin" inputmode="numeric" maxlength="5" placeholder="•••••" style="letter-spacing:8px;text-align:center;font-weight:800">
+      <div class="field-label">YOUR NAME ON THE CARD</div>
+      <input class="field" id="lg-me-join" maxlength="18" placeholder="Joe">
+      <button class="btn btn-primary" id="lg-join-go" style="width:100%">Join League</button>
+    </div>
+    <div id="lg-board" style="display:none">
+      <div class="league-head">
+        <h2 id="lg-board-name" style="margin-bottom:4px">League</h2>
+        <span class="pin-chip" id="lg-board-pin">00000</span>
+        <div id="lg-week-title" style="font-size:12px;color:#6b6448;margin-top:6px"></div>
+      </div>
+      <div id="lg-rows"></div>
+      <div id="lg-flavor"></div>
+      <button class="btn btn-gold" id="lg-share-board" style="width:100%;margin-bottom:8px">📋 Share Leaderboard</button>
+      <button class="btn btn-ghost" id="lg-invite2" style="width:100%">📨 Invite More Golfers</button>
+      <button class="link-btn" id="lg-leave">Leave league</button>
+    </div>
+    <button class="btn btn-ghost" id="lg-close" style="width:100%;margin-top:12px">Close</button>
   </div>
 </div>
 

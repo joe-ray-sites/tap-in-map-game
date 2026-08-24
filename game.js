@@ -753,6 +753,8 @@
 
     localStorage.setItem(KEY_STATS, JSON.stringify(stats));
     localStorage.setItem(KEY_TODAY, JSON.stringify({ date: today, holes: state.holes, total: state.total, mode }));
+    // league ledger always tracks the daily-5 portion, so 18-players and 5-players compete evenly
+    postMyScore(state.holes.slice(0, 5).reduce((a, h) => a + h.sc, 0));
   }
 
   // Handicap: unlocks at 10 rounds-worth of play (full 18 = 2 rounds-worth, daily 5 = 1).
@@ -769,6 +771,193 @@
   // A 5-hole handicap stretched to 18-hole stakes.
   function hdcpForCourse(hdcp, courseLen) {
     return courseLen === 18 ? Math.round(hdcp * STAKES_18 / STAKES_5) : hdcp;
+  }
+
+  // ───────────────────────── Leagues ─────────────────────────
+  // Serverless league play: membership + the score ledger live in localStorage.
+  // Scores travel between members inside share links (#L=<token>) — every invite,
+  // leaderboard share, and daily share carries the sender's recent scores, and
+  // opening the game from one of those links merges them into your leaderboard.
+  const KEY_LEAGUE = 'tapin-usa-league-v1';
+  const DNP_PENALTY = 6;   // strokes charged for a missed day
+  const SITE_URL = 'joe-ray-sites.github.io/tap-in-map-game';
+  const TOURNEYS = ['Member-Guest', 'Clubhouse Classic', 'Sunday Scramble', 'Club Championship',
+                    'Charity Cup', 'Presidents Putt', 'Ryder Rumble', 'Gopher Open'];
+
+  function loadLeague() { try { return JSON.parse(localStorage.getItem(KEY_LEAGUE)); } catch { return null; } }
+  function saveLeague(lg) { localStorage.setItem(KEY_LEAGUE, JSON.stringify(lg)); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function cleanName(s, fallback) {
+    s = String(s || '').replace(/[|<>&"']/g, '').trim().slice(0, 24);
+    return s || fallback;
+  }
+  function dateKeyOf(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function weekDates() {   // Monday..Sunday of the current week
+    const d = new Date();
+    const mon = new Date(d);
+    mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return Array.from({ length: 7 }, (_, i) => { const x = new Date(mon); x.setDate(mon.getDate() + i); return dateKeyOf(x); });
+  }
+  function weekTitle() {
+    const wk = weekDates();
+    const label = new Date(wk[0] + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const n = Math.floor(puzzleNumber() / 7);
+    return `Week of ${label} — The ${TOURNEYS[n % TOURNEYS.length]}`;
+  }
+
+  // token codec: base64url JSON {p: pin, n: league name, m: member, s: {date: score}}
+  function encodeToken(obj) {
+    return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decodeToken(t) {
+    try {
+      const b64 = t.replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(decodeURIComponent(escape(atob(b64))));
+    } catch { return null; }
+  }
+  function buildToken() {
+    const lg = loadLeague();
+    if (!lg) return '';
+    const mine = (lg.members[lg.me] && lg.members[lg.me].s) || {};
+    const recent = Object.fromEntries(Object.entries(mine).sort().slice(-7));
+    return encodeToken({ p: lg.pin, n: lg.name, m: lg.me, s: recent });
+  }
+  function leagueLink() { return `${SITE_URL}/#L=${buildToken()}`; }
+
+  function postMyScore(score) {
+    const lg = loadLeague();
+    if (!lg) return;
+    lg.members[lg.me] = lg.members[lg.me] || { s: {} };
+    lg.members[lg.me].s[todayKey()] = score;
+    saveLeague(lg);
+  }
+  // if today's daily is already on the card when they create/join, post it retroactively
+  function postCurrentIfPlayed() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY_TODAY));
+      if (saved && saved.date === todayKey() && saved.holes) {
+        postMyScore(saved.holes.slice(0, 5).reduce((a, h) => a + h.sc, 0));
+      }
+    } catch {}
+  }
+  function mergeMember(obj) {   // fold a token's member + scores into our ledger
+    const lg = loadLeague();
+    if (!lg || String(obj.p) !== String(lg.pin) || !obj.m || obj.m === lg.me) return false;
+    lg.members[obj.m] = lg.members[obj.m] || { s: {} };
+    Object.assign(lg.members[obj.m].s, obj.s || {});
+    if (obj.n) lg.name = obj.n;
+    saveLeague(lg);
+    return true;
+  }
+
+  function boardData() {
+    const lg = loadLeague();
+    const wk = weekDates(), today = todayKey();
+    const elapsed = wk.filter(d => d <= today);
+    const rows = Object.entries(lg.members).map(([name, rec]) => {
+      const scores = wk.map(d => (rec.s && rec.s[d] !== undefined) ? rec.s[d] : null);
+      let total = 0;
+      elapsed.forEach(d => { const v = rec.s && rec.s[d]; total += (v !== undefined ? v : DNP_PENALTY); });
+      const posted = scores.filter(v => v !== null);
+      return { name, scores, total, played: posted.length, best: posted.length ? Math.min(...posted) : null };
+    }).sort((a, b) => a.total - b.total || b.played - a.played || a.name.localeCompare(b.name));
+    return { lg, wk, rows, today };
+  }
+
+  function renderBoard() {
+    const { lg, wk, rows, today } = boardData();
+    $('lg-board-name').textContent = lg.name;
+    $('lg-board-pin').textContent = lg.pin;
+    $('lg-week-title').textContent = weekTitle();
+    const hot = rows.filter(r => r.best !== null).sort((a, b) => a.best - b.best)[0];
+    let html = '';
+    rows.forEach((r, i) => {
+      let badges = '';
+      if (i === 0) badges += ' 👑';
+      if (hot && r.name === hot.name && rows.length > 1) badges += ' 🔥';
+      if (rows.length >= 3 && i === rows.length - 1) badges += ' 🛺';
+      const cells = wk.map((d, j) => {
+        const v = r.scores[j];
+        if (v !== null) return `<span class="lb-day played">${fmtPar(v)}</span>`;
+        return `<span class="lb-day">${d <= today ? '–' : ''}</span>`;
+      }).join('');
+      html += `<div class="lb-row${r.name === lg.me ? ' me' : ''}">
+        <span class="lb-rank">${i + 1}</span>
+        <span class="lb-name">${esc(r.name)}${badges}</span>
+        <span class="lb-week">${cells}</span>
+        <span class="lb-total">${fmtPar(r.total)}</span></div>`;
+    });
+    $('lg-rows').innerHTML = html;
+    let flavor;
+    if (rows.length === 1) {
+      flavor = 'A league of one — share the invite before your buddies claim you won by forfeit.';
+    } else if (rows[0].total === rows[1].total) {
+      flavor = `${esc(rows[0].name)} and ${esc(rows[1].name)} are tied at the top — playoff pressure. 👑`;
+    } else {
+      flavor = `${esc(rows[0].name)} leads by ${rows[1].total - rows[0].total} stroke${rows[1].total - rows[0].total === 1 ? '' : 's'}. 🔥 = hot round of the week · 🛺 = beer cart duty.`;
+    }
+    $('lg-flavor').innerHTML = `${flavor}<br>Missed days post +${DNP_PENALTY}. The beer cart waits for no one.`;
+  }
+
+  // league share texts
+  function shareText(text, okMsg) {
+    if (navigator.share) navigator.share({ text }).catch(() => {});
+    else navigator.clipboard?.writeText(text).then(() => toast(okMsg), () => toast('Could not copy'));
+  }
+  function shareInvite() {
+    const lg = loadLeague();
+    shareText(
+      `⛳ You're invited to "${lg.name}" on Tap-In USA\nClubhouse code: ${lg.pin}\n${leagueLink()}`,
+      'Invite copied — send it to the group chat 📨'
+    );
+  }
+  function shareBoard() {
+    const { lg, rows } = boardData();
+    const lines = [`⛳ ${lg.name} — ${weekTitle()}`];
+    rows.forEach((r, i) => {
+      let b = i === 0 ? ' 👑' : (rows.length >= 3 && i === rows.length - 1 ? ' 🛺' : '');
+      lines.push(`${i + 1}. ${r.name} ${fmtPar(r.total)}${b}`);
+    });
+    lines.push(`Code ${lg.pin} · ${leagueLink()}`);
+    shareText(lines.join('\n'), 'Leaderboard copied 🏆');
+  }
+
+  // league overlay navigation
+  function openLeague(view, prefill) {
+    $('league-overlay').classList.add('show');
+    ['lg-home', 'lg-create', 'lg-created', 'lg-join', 'lg-board'].forEach(id => {
+      $(id).style.display = id === 'lg-' + view ? '' : 'none';
+    });
+    if (view === 'join') {
+      const note = $('lg-join-note');
+      if (prefill && prefill.p) {
+        $('lg-pin').value = prefill.p;
+        note.style.display = '';
+        note.textContent = prefill.n ? `You're joining "${prefill.n}"` : '';
+      } else note.style.display = 'none';
+    }
+    if (view === 'board') renderBoard();
+  }
+
+  let pendingLeague = null;   // token payload from an invite link, awaiting join
+  function ingestHashToken() {
+    const m = location.hash.match(/^#L=([A-Za-z0-9\-_]+)/);
+    if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    const obj = decodeToken(m[1]);
+    if (!obj || !obj.p) return;
+    const lg = loadLeague();
+    if (!lg) {
+      pendingLeague = obj;
+      openLeague('join', obj);
+    } else if (String(obj.p) === String(lg.pin)) {
+      if (mergeMember(obj)) toast(`⛳ Leaderboard updated — ${obj.m}'s scores are in`);
+    } else {
+      toast('That invite is for a different league');
+    }
   }
 
   // ───────────────────────── UI flow ─────────────────────────
@@ -967,16 +1156,16 @@
     gsap.to('#final-sheet', { y: '0%', duration: 0.6, delay: 0.5, ease: 'power3.out' });
   }
 
-  // The second button on the final card is context-aware:
-  // finished the daily 5 -> offer the full 18; otherwise offer a practice round.
+  // The second button on the final card: league for real rounds, practice for practice.
+  // (Play a Full 18 lives in the ☰ Clubhouse menu.)
   function configureFinalButton(mode) {
     const btn = $('btn-practice');
-    if (mode === 'five') {
-      btn.textContent = '⛳ Play a Full 18';
-      btn.dataset.action = 'full18';
-    } else {
+    if (mode === 'practice') {
       btn.textContent = 'Practice Round';
       btn.dataset.action = 'practice';
+    } else {
+      btn.textContent = loadLeague() ? '🏆 League' : '⛳ Join League';
+      btn.dataset.action = 'league';
     }
   }
 
@@ -1037,6 +1226,9 @@
       ...holeLines,
       finalLine
     ];
+    // in a league, the share doubles as a score sync — the link carries your recent rounds
+    const lg = loadLeague();
+    if (lg && !state.practice) lines.push(`🏆 ${lg.name}: ${leagueLink()}`);
     const text = lines.join('\n');
     if (navigator.share) {
       navigator.share({ text }).catch(() => {});
@@ -1130,7 +1322,8 @@
   $('btn-next').addEventListener('click', nextHole);
   $('btn-share').addEventListener('click', shareCard);
   $('btn-practice').addEventListener('click', () => {
-    if ($('btn-practice').dataset.action === 'full18') startFull18();
+    const action = $('btn-practice').dataset.action;
+    if (action === 'league') openLeague(loadLeague() ? 'board' : 'home');
     else startPractice();
   });
   $('btn-help').addEventListener('click', () => $('help-overlay').classList.add('show'));
@@ -1143,6 +1336,83 @@
   $('result-peek').addEventListener('click', restoreResult);
   $('final-peek').addEventListener('click', restoreFinal);
 
+  // ☰ Clubhouse menu
+  const closeMenu = () => $('menu-overlay').classList.remove('show');
+  $('btn-menu').addEventListener('click', () => {
+    $('mi-league-sub').textContent = loadLeague()
+      ? `"${loadLeague().name}" — weekly standings`
+      : 'Weekly standings with your crew';
+    $('menu-overlay').classList.add('show');
+  });
+  $('btn-menu-close').addEventListener('click', closeMenu);
+  $('mi-full18').addEventListener('click', () => {
+    if (state.phase === 'done' && !state.practice && state.course.length === 5) {
+      closeMenu(); startFull18();
+    } else if (state.course.length === 18 && !state.practice) {
+      toast('Full 18 already on the card today 🏌️');
+    } else {
+      toast("Finish today's 5 first — then the back 13 opens up");
+    }
+  });
+  $('mi-practice').addEventListener('click', () => {
+    if (state.phase === 'done') { closeMenu(); startPractice(); }
+    else toast('Finish the current round first');
+  });
+  $('mi-league').addEventListener('click', () => {
+    closeMenu();
+    openLeague(loadLeague() ? 'board' : 'home');
+  });
+  $('mi-help').addEventListener('click', () => { closeMenu(); $('help-overlay').classList.add('show'); });
+
+  // League overlay
+  $('lg-close').addEventListener('click', () => $('league-overlay').classList.remove('show'));
+  $('lg-btn-create').addEventListener('click', () => openLeague('create'));
+  $('lg-btn-join').addEventListener('click', () => openLeague('join'));
+  $('lg-create-go').addEventListener('click', () => {
+    const name = cleanName($('lg-name').value, 'The Sunday Regulars');
+    const me = cleanName($('lg-me-create').value, 'Golfer');
+    const pin = String(10000 + Math.floor(Math.random() * 90000));
+    saveLeague({ pin, name, me, members: { [me]: { s: {} } } });
+    postCurrentIfPlayed();
+    $('pin-display').textContent = pin;
+    $('lg-created-name').textContent = `"${name}"`;
+    openLeague('created');
+  });
+  $('lg-join-go').addEventListener('click', () => {
+    const pin = $('lg-pin').value.trim();
+    if (!/^\d{5}$/.test(pin)) { toast('Codes are 5 digits — check with your commissioner'); return; }
+    const me = cleanName($('lg-me-join').value, 'Golfer');
+    const fromInvite = pendingLeague && String(pendingLeague.p) === pin ? pendingLeague : null;
+    const lg = { pin, name: fromInvite?.n || `League #${pin}`, me, members: { [me]: { s: {} } } };
+    saveLeague(lg);
+    if (fromInvite) mergeMember(fromInvite);
+    postCurrentIfPlayed();
+    pendingLeague = null;
+    openLeague('board');
+    toast(`Welcome to ${loadLeague().name} ⛳`);
+  });
+  $('lg-invite').addEventListener('click', shareInvite);
+  $('lg-invite2').addEventListener('click', shareInvite);
+  $('lg-to-board').addEventListener('click', () => openLeague('board'));
+  $('lg-share-board').addEventListener('click', shareBoard);
+  let leaveArmed = false;
+  $('lg-leave').addEventListener('click', () => {
+    if (!leaveArmed) {
+      leaveArmed = true;
+      $('lg-leave').textContent = 'Tap again to confirm — your league scores stay with the league';
+      setTimeout(() => { leaveArmed = false; $('lg-leave').textContent = 'Leave league'; }, 3500);
+      return;
+    }
+    localStorage.removeItem(KEY_LEAGUE);
+    leaveArmed = false;
+    $('lg-leave').textContent = 'Leave league';
+    openLeague('home');
+    toast('You cleaned out your locker 🏌️');
+  });
+
+  // incoming invite / score-sync links
+  ingestHashToken();
+
   // initial orientation: center the USA
   const r0 = rotationFor(US_CENTER.lat, US_CENTER.lon);
   globeGroup.rotation.set(r0.x, r0.y, 0);
@@ -1153,6 +1423,7 @@
 
   // debug hooks (harmless in production): force a tile refresh / preview the content calendar
   window.__tapinTiles = () => { updateTiles(true); return tileCache.size; };
+  window.__tapinLeague = { decodeToken, encodeToken, mergeMember, buildToken };
   window.__tapinSchedule = (days = 30, withBack = false) =>
     Array.from({ length: days }, (_, i) => {
       const dn = puzzleNumber() + i;
