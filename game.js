@@ -197,10 +197,15 @@
     rng: null
   };
 
-  // Practice mode only: fully random course.
-  function buildCourse(seedStr) {
-    const rand = mulberry32(hashStr(seedStr));
-    return LOCATION_TIERS.map(tier => tier[Math.floor(rand() * tier.length)]);
+  // Practice mode: one fixed 18-hole course, identical every time and for everyone.
+  // Dealt from constant seeds, so it never mirrors an upcoming daily line-up.
+  function buildPractice18() {
+    const order = LOCATION_TIERS.map((tier, t) =>
+      seededOrder(tier.length, `practice18-${t}`).map(i => tier[i]));
+    const ptr = [0, 0, 0, 0, 0];
+    const front = [0, 1, 2, 3, 4].map(t => order[t][ptr[t]++]);
+    const back = BACK13.map(spec => order[spec.tier][ptr[spec.tier]++]);
+    return front.concat(back);
   }
 
   // ── Daily content scheduler ──
@@ -1156,17 +1161,51 @@
     gsap.to('#final-sheet', { y: '0%', duration: 0.6, delay: 0.5, ease: 'power3.out' });
   }
 
-  // The second button on the final card: league for real rounds, practice for practice.
-  // (Play a Full 18 lives in the ☰ Clubhouse menu.)
+  // The second button on the final card: handicap for real rounds, replay for practice.
   function configureFinalButton(mode) {
     const btn = $('btn-practice');
     if (mode === 'practice') {
       btn.textContent = 'Practice Round';
       btn.dataset.action = 'practice';
     } else {
-      btn.textContent = loadLeague() ? '🏆 League' : '⛳ Join League';
-      btn.dataset.action = 'league';
+      btn.textContent = '🏌️ View Handicap';
+      btn.dataset.action = 'hdcp';
     }
+  }
+
+  // ── Handicap view: rounds over time + where the number comes from ──
+  function fmtDiff(v) { return v === 0 ? 'E' : (v > 0 ? `+${v}` : `${v}`); }
+  function renderHandicap() {
+    const stats = loadStats();
+    const rounds = stats.rounds || [];
+    const { hdcp, credits } = computeHandicap(stats);
+    $('hd-value').textContent = hdcp !== null ? hdcp : '—';
+    $('hd-status').innerHTML = hdcp !== null
+      ? `Your net score is <b>gross − ${hdcp}</b>. Lower cards will lower it — keep posting.`
+      : `<b>${Math.min(credits, 10)}/10</b> rounds posted — your handicap unlocks at 10.`;
+    let rows = `<tr><th>DATE</th><th>HOLES</th><th style="text-align:right">SCORE</th><th style="text-align:right">DIFF</th></tr>`;
+    if (!rounds.length) {
+      rows += `<tr><td colspan="4">No rounds posted yet — today's 5 is waiting. ⛳</td></tr>`;
+    } else {
+      rounds.slice(-10).reverse().forEach(r => {
+        const d = new Date(r.d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        rows += `<tr><td>${d}</td><td>${r.h}</td><td class="pts">${fmtPar(r.t)}</td><td class="pts">${fmtDiff(r.e)}</td></tr>`;
+      });
+    }
+    $('hd-table').innerHTML = rows;
+    if (rounds.length) {
+      const diffs = rounds.map(r => r.e);
+      const best = Math.min(...diffs);
+      const avg = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+      $('hd-summary').textContent =
+        `${rounds.length} round${rounds.length === 1 ? '' : 's'} posted · best ${fmtDiff(best)} · average ${fmtDiff(Math.round(avg * 10) / 10)}`;
+    } else {
+      $('hd-summary').textContent = '';
+    }
+  }
+  function openHandicap() {
+    renderHandicap();
+    $('hdcp-overlay').classList.add('show');
   }
 
   function renderFinal(mode) {
@@ -1226,9 +1265,6 @@
       ...holeLines,
       finalLine
     ];
-    // in a league, the share doubles as a score sync — the link carries your recent rounds
-    const lg = loadLeague();
-    if (lg && !state.practice) lines.push(`🏆 ${lg.name}: ${leagueLink()}`);
     const text = lines.join('\n');
     if (navigator.share) {
       navigator.share({ text }).catch(() => {});
@@ -1243,22 +1279,10 @@
   function startPractice() {
     gsap.to('#final-sheet', { y: '110%', duration: 0.4, ease: 'power2.in' });
     state.practice = true;
-    state.course = buildCourse('practice-' + Math.random());
+    state.course = buildPractice18();
     state.rng = mulberry32((Math.random() * 1e9) | 0);
     state.hole = 0; state.total = 0; state.holes = [];
     $('total-score').textContent = 'E';
-    setTimeout(startHole, 400);
-  }
-
-  // Continue today's card onto the back 13 — holes 6-18, same scorecard, same running total.
-  function startFull18() {
-    if (state.course.length !== 5) return;
-    gsap.to('#final-sheet', { y: '110%', duration: 0.4, ease: 'power2.in' });
-    state.practice = false;
-    state.course = state.course.concat(buildBack13(puzzleNumber(), state.course));
-    state.hole = 5;
-    state.phase = 'aim';
-    $('total-score').textContent = fmtPar(state.total);
     setTimeout(startHole, 400);
   }
 
@@ -1284,9 +1308,8 @@
       $('total-score').textContent = fmtPar(state.total);
       $('hole-label').textContent = 'ROUND COMPLETE';
       $('hole-mult').textContent = '⛳ 19TH HOLE';
-      $('hole-prompt').innerHTML = mode === 'five'
-        ? 'Daily 5 in the books — still feeling swingy? Take the card around a <b>Full 18</b>.'
-        : 'Full 18 in the books — new tee time at <b>midnight</b>. The range (<b>Practice Round</b>) is always open.';
+      $('hole-prompt').innerHTML =
+        'Daily 5 in the books — new tee time at <b>midnight</b>. The range (☰ <b>Practice Round</b>) is always open.';
       $('crosshair-hint').style.opacity = 0;
       renderFinal(mode);
       showAllPins();
@@ -1323,7 +1346,7 @@
   $('btn-share').addEventListener('click', shareCard);
   $('btn-practice').addEventListener('click', () => {
     const action = $('btn-practice').dataset.action;
-    if (action === 'league') openLeague(loadLeague() ? 'board' : 'home');
+    if (action === 'hdcp') openHandicap();
     else startPractice();
   });
   $('btn-help').addEventListener('click', () => $('help-overlay').classList.add('show'));
@@ -1338,31 +1361,15 @@
 
   // ☰ Clubhouse menu
   const closeMenu = () => $('menu-overlay').classList.remove('show');
-  $('btn-menu').addEventListener('click', () => {
-    $('mi-league-sub').textContent = loadLeague()
-      ? `"${loadLeague().name}" — weekly standings`
-      : 'Weekly standings with your crew';
-    $('menu-overlay').classList.add('show');
-  });
+  $('btn-menu').addEventListener('click', () => $('menu-overlay').classList.add('show'));
   $('btn-menu-close').addEventListener('click', closeMenu);
-  $('mi-full18').addEventListener('click', () => {
-    if (state.phase === 'done' && !state.practice && state.course.length === 5) {
-      closeMenu(); startFull18();
-    } else if (state.course.length === 18 && !state.practice) {
-      toast('Full 18 already on the card today 🏌️');
-    } else {
-      toast("Finish today's 5 first — then the back 13 opens up");
-    }
-  });
   $('mi-practice').addEventListener('click', () => {
     if (state.phase === 'done') { closeMenu(); startPractice(); }
     else toast('Finish the current round first');
   });
-  $('mi-league').addEventListener('click', () => {
-    closeMenu();
-    openLeague(loadLeague() ? 'board' : 'home');
-  });
+  $('mi-hdcp').addEventListener('click', () => { closeMenu(); openHandicap(); });
   $('mi-help').addEventListener('click', () => { closeMenu(); $('help-overlay').classList.add('show'); });
+  $('hdcp-close').addEventListener('click', () => $('hdcp-overlay').classList.remove('show'));
 
   // League overlay
   $('lg-close').addEventListener('click', () => $('league-overlay').classList.remove('show'));
@@ -1410,8 +1417,8 @@
     toast('You cleaned out your locker 🏌️');
   });
 
-  // incoming invite / score-sync links
-  ingestHashToken();
+  // (league link ingestion is paused while leagues are hidden)
+  // ingestHashToken();
 
   // initial orientation: center the USA
   const r0 = rotationFor(US_CENTER.lat, US_CENTER.lon);

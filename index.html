@@ -365,7 +365,7 @@
     <ul>
       <li>🏌️ Closer to the pin = <b>fewer strokes</b>. Lowest card wins.</li>
       <li>🔥 Holes 3, 4 &amp; 5 play <b>1.5x, 2.5x and 4x stakes</b> — in both directions.</li>
-      <li>🏆 <b>Join a league</b> with your crew — weekly standings, one 5-digit code, bragging rights included.</li>
+      <li>🏆 Post <b>10 rounds</b> to earn a <b>handicap</b> — then your net score does the talking.</li>
     </ul>
     <table class="band-table">
       <tr><td>🎯 Hole-in-One <b>−3</b></td><td>within 10 mi</td></tr>
@@ -386,16 +386,29 @@
   <div class="modal">
     <h2>⛳ Clubhouse</h2>
     <div class="menu-list">
-      <button class="menu-item" id="mi-full18">🏌️ Play a Full 18<span class="sub">Keep today's card going for 13 more holes</span></button>
-      <button class="menu-item" id="mi-league">🏆 League<span class="sub" id="mi-league-sub">Weekly standings with your crew</span></button>
-      <button class="menu-item" id="mi-practice">🎯 Practice Round<span class="sub">Random course — doesn't count</span></button>
+      <button class="menu-item" id="mi-practice">🎯 Practice Round<span class="sub">The same 18 holes, any time — doesn't count</span></button>
+      <button class="menu-item" id="mi-hdcp">🏌️ My Handicap<span class="sub">Your rounds over time and where you stand</span></button>
       <button class="menu-item" id="mi-help">❓ How to Play</button>
     </div>
     <button class="btn btn-ghost" id="btn-menu-close" style="width:100%;margin-top:12px">Close</button>
   </div>
 </div>
 
-<!-- League -->
+<!-- Handicap -->
+<div class="overlay" id="hdcp-overlay">
+  <div class="modal">
+    <h2>🏌️ Your Handicap</h2>
+    <div id="hd-value" style="font-family:Georgia,serif;font-size:46px;font-weight:800;text-align:center;color:var(--green);line-height:1.1">—</div>
+    <p id="hd-status" style="text-align:center"></p>
+    <div class="field-label">RECENT ROUNDS</div>
+    <table class="scorecard" id="hd-table"></table>
+    <p id="hd-summary" style="font-size:12px;color:#6b6448;text-align:center;margin-bottom:6px"></p>
+    <p style="font-size:11.5px;color:#8a8265;text-align:center">Computed golf-style: the best half of your last 10 rounds, averaged, at 90%. Practice rounds don't count.</p>
+    <button class="btn btn-primary" id="hdcp-close" style="width:100%">Back to the Course</button>
+  </div>
+</div>
+
+<!-- League (hidden for now) -->
 <div class="overlay" id="league-overlay">
   <div class="modal">
     <div id="lg-home">
@@ -455,7 +468,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="locations.js"></script>
-<script src="game.js"></script>
+<script src="locations.js?v=20260824"></script>
+<script src="game.js?v=20260824"></script>
 </body>
 </html>

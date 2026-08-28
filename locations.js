@@ -154,6 +154,36 @@ const LOCATION_TIERS = [
       name: "Arrowhead Stadium", label: "Arrowhead Stadium, Kansas City",
       lat: 39.0489, lon: -94.4839,
       story: "Officially the loudest outdoor stadium on Earth: in 2014, Chiefs fans set the Guinness World Record at 142.2 decibels — louder than standing behind a jet engine. Opposing offenses have been practicing with speaker walls ever since."
+    },
+    {
+      name: "The Bean", label: "The Bean (Cloud Gate), Chicago",
+      lat: 41.8827, lon: -87.6233,
+      story: "Anish Kapoor's sculpture is officially 'Cloud Gate,' a name roughly nobody uses. Its 168 steel plates were welded and polished so perfectly that no seam is visible — and the artist initially hated the nickname before surrendering to the world's most-photographed legume."
+    },
+    {
+      name: "Brooklyn Bridge", label: "the Brooklyn Bridge, New York City",
+      lat: 40.7061, lon: -73.9969,
+      story: "When designer John Roebling died and his son Washington was left bedridden by the bends, it was Emily Roebling who ran the project for over a decade — quietly becoming one of history's great engineers. After the 1883 opening, P.T. Barnum marched 21 elephants across to prove it was sturdy."
+    },
+    {
+      name: "The River Walk", label: "the River Walk, San Antonio",
+      lat: 29.4237, lon: -98.4925,
+      story: "After a deadly 1921 flood, San Antonio nearly paved its river into a storm sewer. Architect Robert Hugman's wilder idea — a below-street-level promenade of shops and cafes — got built by WPA crews instead, and became the blueprint every 'riverwalk' in America copies."
+    },
+    {
+      name: "Beale Street", label: "Beale Street, Memphis",
+      lat: 35.1398, lon: -90.0520,
+      story: "W.C. Handy published some of the first blues sheet music from this street, and a young B.B. King picked up his nickname here — 'Beale Street Blues Boy,' trimmed to B.B. Congress made it official in 1977: Beale Street is the Home of the Blues."
+    },
+    {
+      name: "Venice Beach", label: "Venice Beach, Los Angeles",
+      lat: 33.9850, lon: -118.4695,
+      story: "Developer Abbot Kinney built an actual replica of Venice here in 1905 — canals, arched bridges, imported gondoliers poling tourists around. Most canals were paved over for cars, but a few remain, a short stroll from Muscle Beach, where 1930s acrobats invented the California body."
+    },
+    {
+      name: "Daytona", label: "Daytona International Speedway, Florida",
+      lat: 29.1852, lon: -81.0705,
+      story: "Stock car racing was literally born on this beach — the hard-packed sand hosted land-speed runs and races for decades before the 31-degree banked speedway opened in 1959. The first Daytona 500 finished so close it took officials three days of studying photos to declare Lee Petty the winner."
     }
   ],
 
@@ -308,6 +338,36 @@ const LOCATION_TIERS = [
       name: "Carlsbad Caverns", label: "Carlsbad Caverns, New Mexico",
       lat: 32.1479, lon: -104.5567,
       story: "A teenage cowboy named Jim White discovered the caverns in 1898 by riding toward what he thought was smoke — it was hundreds of thousands of bats spiraling out for the night. The evening bat flight still happens all summer, and the crowd watches in requested silence."
+    },
+    {
+      name: "Pikes Peak", label: "Pikes Peak, Colorado",
+      lat: 38.8409, lon: -105.0423,
+      story: "The summit view in 1893 moved professor Katharine Lee Bates to write 'America the Beautiful' — purple mountain majesties, the actual view. Zebulon Pike, whose name it bears, tried to climb it in 1806, failed in waist-deep November snow, and declared it might never be summited."
+    },
+    {
+      name: "Acadia", label: "Acadia National Park, Maine",
+      lat: 44.3386, lon: -68.2733,
+      story: "The first national park east of the Mississippi was assembled almost entirely from donated land — including 45 miles of car-free carriage roads John D. Rockefeller Jr. built himself. In fall and winter, the summit of Cadillac Mountain catches the first sunrise in the United States."
+    },
+    {
+      name: "Rocky Mountain National Park", label: "Rocky Mountain National Park, Colorado",
+      lat: 40.3428, lon: -105.6836,
+      story: "Trail Ridge Road tops out at 12,183 feet — the highest continuous paved road in America, closed half the year by snow it can't beat. In gateway town Estes Park sits the Stanley Hotel, whose corridors gave Stephen King the idea for 'The Shining' during a one-night stay."
+    },
+    {
+      name: "Sedona", label: "Sedona, Arizona",
+      lat: 34.8697, lon: -111.7610,
+      story: "The red rocks glow like embers at sunset thanks to iron oxide in the sandstone, and New Age seekers claim the town sits on energy 'vortexes.' Sedona guards its views so fiercely that its McDonald's has the only teal arches on Earth — gold clashed with the rocks."
+    },
+    {
+      name: "White Sands", label: "White Sands, New Mexico",
+      lat: 32.7796, lon: -106.3257,
+      story: "The world's largest gypsum dunefield — 275 square miles of blinding white that, unlike regular sand, stays cool underfoot in summer. The dunes sit inside a missile range, and the park politely closes when tests fly overhead."
+    },
+    {
+      name: "Redwood National Park", label: "Redwood National Park, California",
+      lat: 41.2132, lon: -124.0046,
+      story: "Home of the tallest living things on Earth — coast redwoods that drink from the fog itself. The tallest of all, a 380-footer named Hyperion, was found in 2006; its exact location is kept secret to protect it from the trampling feet of its admirers."
     }
   ],
 
@@ -462,6 +522,36 @@ const LOCATION_TIERS = [
       name: "Colonial Williamsburg", label: "Colonial Williamsburg, Virginia",
       lat: 37.2707, lon: -76.6975,
       story: "Virginia's colonial capital, where Patrick Henry rehearsed revolution in the House of Burgesses. By the 1920s it was a sleepy town sitting on its own history — until a local rector convinced John D. Rockefeller Jr. to quietly buy and restore it, creating the world's largest living-history museum."
+    },
+    {
+      name: "Fort Knox", label: "Fort Knox, Kentucky",
+      lat: 37.8823, lon: -85.9636,
+      story: "The gold vault opened in 1936 behind a 20-ton door, and during WWII it guarded more than bullion — the original Declaration of Independence and Constitution rode out the war inside. No single person knows the full combination; staff each know only a piece."
+    },
+    {
+      name: "Four Corners", label: "the Four Corners Monument",
+      lat: 36.9990, lon: -110.0452,
+      story: "The only spot in America where four states meet — tourists line up to plank across Arizona, Utah, Colorado, and New Mexico at once. Surveys later found the marker sits slightly off the intended spot, but courts ruled the monument itself IS the border. The map bends to the brass disk."
+    },
+    {
+      name: "Punxsutawney", label: "Punxsutawney, Pennsylvania",
+      lat: 40.9437, lon: -78.9709,
+      story: "Every February 2 since 1887, a groundhog named Phil has predicted the weather here before a top-hatted 'Inner Circle' — who insist it's been the same immortal groundhog all along, sustained by a secret elixir. Phil's actual accuracy rate hovers around 39%. Nobody minds."
+    },
+    {
+      name: "Hitsville U.S.A.", label: "Hitsville U.S.A. — the Motown house, Detroit",
+      lat: 42.3644, lon: -83.0884,
+      story: "Berry Gordy bought this modest house in 1959 with an $800 family loan and a dream. Studio A ran nearly 22 hours a day, and out of its 'snakepit' came Smokey Robinson, the Supremes, Stevie Wonder, Marvin Gaye — more hits per square foot than anywhere in music history."
+    },
+    {
+      name: "Cooperstown", label: "Cooperstown, New York — home of the Baseball Hall of Fame",
+      lat: 42.7006, lon: -74.9244,
+      story: "The Hall of Fame landed here in 1939 on the strength of a story that Abner Doubleday invented baseball in a Cooperstown pasture — a tale historians had already debunked. No matter: a village of 1,800 became the sport's Jerusalem, and every summer induction weekend outdraws the town 20 to 1."
+    },
+    {
+      name: "Woodstock Site", label: "the Woodstock festival site, Bethel, New York",
+      lat: 41.7013, lon: -74.8807,
+      story: "The 1969 festival wasn't held anywhere near the town of Woodstock — it landed on Max Yasgur's dairy farm in Bethel, 50 miles away, after other towns said no. Organizers sold 186,000 tickets; around 400,000 showed up, the fences came down, and it became a free concert by necessity."
     }
   ],
 
@@ -616,6 +706,36 @@ const LOCATION_TIERS = [
       name: "Dodge City", label: "Dodge City, Kansas",
       lat: 37.7528, lon: -100.0171,
       story: "The 'wickedest little city in America' ran on buffalo hides, Texas cattle, and saloons, policed (loosely) by Wyatt Earp and Bat Masterson. Its rowdy reputation gave English a permanent idiom: when trouble brews, you get the heck out of Dodge."
+    },
+    {
+      name: "Manzanar", label: "Manzanar, California",
+      lat: 36.7285, lon: -118.1541,
+      story: "In this windswept valley below the Sierra, the U.S. incarcerated 10,000 Japanese Americans — most of them citizens — behind barbed wire from 1942 to 1945. Ansel Adams photographed daily life here, and the restored camp now stands as a National Historic Site so the story is not forgotten."
+    },
+    {
+      name: "Bonneville Salt Flats", label: "the Bonneville Salt Flats, Utah",
+      lat: 40.7660, lon: -113.8905,
+      story: "A dry lakebed so flat you can see the curvature of the Earth, where land-speed racers have chased records since 1914 — including runs over 600 mph. Speed Week still packs the salt every August, though racers fret the crust is thinning year by year."
+    },
+    {
+      name: "Independence", label: "Independence, Missouri",
+      lat: 39.0911, lon: -94.4155,
+      story: "The jumping-off point of the Oregon, California, AND Santa Fe trails — for thousands of families, the last sidewalk in America before 2,000 miles of prairie. A century later it was Harry Truman's hometown, where the ex-president took brisk morning walks that reporters could barely keep up with."
+    },
+    {
+      name: "Green Bank", label: "Green Bank, West Virginia — the quietest town in America",
+      lat: 38.4331, lon: -79.8397,
+      story: "Home to the world's largest fully steerable radio telescope, Green Bank sits inside the National Radio Quiet Zone: no cell service, no Wi-Fi, strict limits on anything that transmits. A truck patrols for rogue signals — offenders have included faulty electric blankets and one very guilty microwave."
+    },
+    {
+      name: "Natchez", label: "Natchez, Mississippi",
+      lat: 31.5604, lon: -91.4032,
+      story: "Before the Civil War, cotton money gave Natchez more millionaires per capita than any city in America — wealth built on slavery's back, housed in mansions that survived because the town surrendered without a fight. It's also mile zero of the Natchez Trace, the ancient 440-mile path to Nashville."
+    },
+    {
+      name: "Butte", label: "Butte, Montana",
+      lat: 46.0038, lon: -112.5348,
+      story: "'The Richest Hill on Earth' produced copper that electrified America, and a mining pit so vast it's now a toxic lake with its own tourist viewing stand. Butte's other export was daredevil Evel Knievel, a hometown kid who named himself after a cellmate's jail nickname."
     }
   ],
 
@@ -770,6 +890,36 @@ const LOCATION_TIERS = [
       name: "Jarbidge", label: "Jarbidge, Nevada — maybe the remotest town in the lower 48",
       lat: 41.8749, lon: -115.4287,
       story: "Tucked in a canyon near the Idaho line at the end of long dirt roads, Jarbidge (population: a few dozen) claims the title of most remote town in the contiguous U.S. Fittingly, the last stagecoach robbery in American history happened just outside town — in 1916."
+    },
+    {
+      name: "Kennecott", label: "the Kennecott mines, deep in Alaska's Wrangell–St. Elias",
+      lat: 61.4877, lon: -142.8862,
+      story: "A 14-story crimson mill town that processed some of the richest copper ore ever found, then emptied almost overnight when the ore ran out in 1938. It sits inside Wrangell–St. Elias, America's largest national park — six Yellowstones would fit inside it."
+    },
+    {
+      name: "Loving County", label: "Loving County, Texas — the emptiest county in America",
+      lat: 31.8493, lon: -103.5980,
+      story: "America's least-populated county: several dozen residents spread over 677 square miles of west Texas oil scrub, with no incorporated towns, no schools in operation, and famously not a single traffic light. The county seat, Mentone, has one cafe that keeps its own hours."
+    },
+    {
+      name: "Boundary Waters", label: "the Boundary Waters, near Ely, Minnesota",
+      lat: 47.9032, lon: -91.8668,
+      story: "A million acres of lakes and portage trails along the Canadian border where motors are banned — travel is by canoe and your own shoulders, as it was for the Ojibwe and the voyageurs. The area has more resident wolves than some entire states."
+    },
+    {
+      name: "Great Basin", label: "Great Basin National Park, near Baker, Nevada",
+      lat: 39.0058, lon: -114.2160,
+      story: "One of the least-visited national parks guards the oldest living things on Earth: bristlecone pines nearly 5,000 years old, gnarled trees that were ancient when the pyramids were new. Its skies are among the darkest in the country — the Milky Way casts an actual shadow."
+    },
+    {
+      name: "Portsmouth Island", label: "the ghost village of Portsmouth Island, North Carolina",
+      lat: 35.0682, lon: -76.0646,
+      story: "Once the Outer Banks' busiest port village, Portsmouth faded as inlets shifted and ships passed it by. The last two residents left in 1971, leaving a church, a schoolhouse, and tidy houses that volunteers still keep painted — a town fully dressed with nobody home, reachable only by boat."
+    },
+    {
+      name: "Kaktovik", label: "Kaktovik, Alaska — on Barter Island in the Arctic Ocean",
+      lat: 70.1319, lon: -143.6239,
+      story: "An Iñupiat village of about 250 on the edge of the Arctic National Wildlife Refuge, where polar bears gather every fall to feed at the whale-bone pile after the community's traditional bowhead harvest. Some autumns, bears in town outnumber trick-or-treaters."
     }
   ]
 ];
